@@ -3,36 +3,35 @@
 namespace Pilipinews\Common;
 
 /**
- * Article
- *
  * @package Pilipinews
- * @author  Rougin Gutib <rougingutib@gmail.com>
+ *
+ * @author Rougin Gutib <rougingutib@gmail.com>
  */
 class Article
 {
     /**
      * @var string
      */
-    protected $body = '';
+    protected $body;
 
     /**
      * @var string
      */
-    protected $title = '';
+    protected $title;
 
     /**
      * @var string
      */
-    protected $link = '';
+    protected $link;
 
     /**
      * Initializes the article instance.
      *
-     * @param string      $title
-     * @param string      $body
-     * @param string|null $link
+     * @param string $title
+     * @param string $body
+     * @param string $link
      */
-    public function __construct($title, $body, $link = null)
+    public function __construct($title, $body, $link)
     {
         $this->body = $body;
 
@@ -46,7 +45,7 @@ class Article
      *
      * @return string
      */
-    public function body()
+    public function getBody()
     {
         return $this->body;
     }
@@ -56,7 +55,7 @@ class Article
      *
      * @return string
      */
-    public function link()
+    public function getLink()
     {
         return $this->link;
     }
@@ -66,7 +65,7 @@ class Article
      *
      * @return string
      */
-    public function post()
+    public function getPost()
     {
         return mb_strtoupper($this->title, 'UTF-8') . "\n\n" . $this->body;
     }
@@ -76,7 +75,7 @@ class Article
      *
      * @return string
      */
-    public function title()
+    public function getTitle()
     {
         return $this->title;
     }
