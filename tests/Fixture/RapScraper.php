@@ -68,7 +68,7 @@ class RapScraper extends AbstractScraper implements ScraperInterface
     protected function prepare($link)
     {
         /** @var string */
-        $html = file_get_contents(__DIR__ . '/rap.html');
+        $html = file_get_contents(__DIR__ . '/Plates/Rap.html');
 
         $this->dom = Parser::newDom($html);
     }

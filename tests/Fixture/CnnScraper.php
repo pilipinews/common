@@ -71,7 +71,7 @@ class CnnScraper extends AbstractScraper implements ScraperInterface
     protected function prepare($link)
     {
         /** @var string */
-        $html = file_get_contents(__DIR__ . '/cnn.html');
+        $html = file_get_contents(__DIR__ . '/Plates/Cnn.html');
 
         $this->dom = Parser::newDom($html);
     }

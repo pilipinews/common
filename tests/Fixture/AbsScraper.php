@@ -74,7 +74,7 @@ class AbsScraper extends AbstractScraper implements ScraperInterface
     protected function prepare($link)
     {
         /** @var string */
-        $html = file_get_contents(__DIR__ . '/abs.html');
+        $html = file_get_contents(__DIR__ . '/Plates/Abs.html');
 
         $this->dom = Parser::newDom($html);
     }
