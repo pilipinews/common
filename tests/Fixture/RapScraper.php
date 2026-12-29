@@ -3,17 +3,16 @@
 namespace Pilipinews\Common\Fixture;
 
 use Pilipinews\Common\Article;
-use Pilipinews\Common\Interfaces\ScraperInterface;
-use Pilipinews\Common\Scraper;
-use Pilipinews\Common\Crawler;
+use Pilipinews\Common\ScraperInterface;
+use Pilipinews\Common\AbstractScraper;
+use Pilipinews\Common\Parser;
 
 /**
- * Rappler News Scraper
- *
  * @package Pilipinews
- * @author  Rougin Gutib <rougingutib@gmail.com>
+ *
+ * @author Rougin Gutib <rougingutib@gmail.com>
  */
-class RapScraper extends Scraper implements ScraperInterface
+class RapScraper extends AbstractScraper implements ScraperInterface
 {
     /**
      * @var string[]
@@ -24,7 +23,7 @@ class RapScraper extends Scraper implements ScraperInterface
      * @var string[]
      */
     protected $texts = array(
-        "What's the weather like in your area? Report the situation through Rappler's Agos (http://agos.rappler.com/) or tweet us at @rapplerdotcom (https://twitter.com/rapplerdotcom).",
+        'What\'s the weather like in your area? Report the situation through Rappler\'s Agos (http://agos.rappler.com/) or tweet us at @rapplerdotcom (https://twitter.com/rapplerdotcom).',
         "Not on the list? Help us crowdsource class suspensions by posting in the comments section or tweeting @rapplerdotcom (https://twitter.com/rapplerdotcom).\n\nFor more information:  (https://www.facebook.com/gov.abet/posts/10152811185356858)When are classes cancelled or suspended? (https://www.rappler.com/move-ph/31299-classes-cancelled-suspended)",
         "\n\nPlease refresh this page for updates."
     );
@@ -32,7 +31,8 @@ class RapScraper extends Scraper implements ScraperInterface
     /**
      * Returns the contents of an article.
      *
-     * @param  string $link
+     * @param string $link
+     *
      * @return \Pilipinews\Common\Article
      */
     public function scrape($link)
@@ -41,7 +41,7 @@ class RapScraper extends Scraper implements ScraperInterface
 
         $title = $this->title('.select-headline');
 
-        $this->remove((array) $this->removables);
+        $this->remove($this->removables);
 
         $body = $this->body('.storypage-divider');
 
@@ -55,72 +55,96 @@ class RapScraper extends Scraper implements ScraperInterface
 
         $html = $this->html($body, $this->texts);
 
-        return new Article($title, $html);
+        return new Article($title, $html, '');
+    }
+
+    /**
+     * Initializes the crawler from a recorded fixture.
+     *
+     * @param string $link
+     *
+     * @return void
+     */
+    protected function prepare($link)
+    {
+        /** @var string */
+        $html = file_get_contents(__DIR__ . '/rap.html');
+
+        $this->dom = Parser::newDom($html);
     }
 
     /**
      * Converts image elements to readable string.
      *
-     * @param  \Pilipinews\Common\Crawler $crawler
-     * @return \Pilipinews\Common\Crawler
+     * @param \Symfony\Component\DomCrawler\Crawler $dom
+     *
+     * @return \Symfony\Component\DomCrawler\Crawler
      */
-    protected function image(Crawler $crawler)
+    protected function image($dom)
     {
-        $callback = function (Crawler $crawler, $html)
+        $callback = function ($dom, $html)
         {
-            $image = $crawler->previousAll()->first();
+            /** @var \Symfony\Component\DomCrawler\Crawler $dom */
+            $image = $dom->previousAll()->first();
 
             $photo = $image->filter('img')->attr('data-original');
 
-            $node = $image->getNode((integer) 0);
+            $node = $image->getNode(0);
 
-            $node->parentNode->removeChild($node);
+            if ($node !== null && $node->parentNode !== null)
+            {
+                $node->parentNode->removeChild($node);
+            }
 
-            $text = ' - ' . $crawler->first()->text();
+            $text = ' - ' . $dom->first()->text();
 
             $text = $text === ' -  ' ? '' : $text;
 
             return '<p>PHOTO: ' . $photo . $text . '</p>';
         };
 
-        return $this->replace($crawler, 'p.caption', $callback);
+        return $this->replace($dom, 'p.caption', $callback);
     }
 
     /**
      * Converts embedded Scribd elements to readable string.
      *
-     * @param  \Pilipinews\Common\Crawler $crawler
-     * @return \Pilipinews\Common\Crawler
+     * @param \Symfony\Component\DomCrawler\Crawler $dom
+     *
+     * @return \Symfony\Component\DomCrawler\Crawler
      */
-    protected function scribd(Crawler $crawler)
+    protected function scribd($dom)
     {
-        $callback = function (Crawler $crawler, $html)
+        $callback = function ($dom, $html)
         {
-            $title = (string) $crawler->attr('title');
+            /** @var \Symfony\Component\DomCrawler\Crawler $dom */
+            $title = $dom->attr('title');
 
-            $link = (string) $crawler->attr('src');
+            $link = $dom->attr('src');
 
             return '<p>' . $title . ' (' . $link . ')</p>';
         };
 
-        $class = (string) '.scribd_iframe_embed';
+        $class = '.scribd_iframe_embed';
 
-        return $this->replace($crawler, $class, $callback);
+        return $this->replace($dom, $class, $callback);
     }
 
     /**
      * Converts embedded iframe elements to readable string.
      *
-     * @param  \Pilipinews\Common\Crawler $crawler
-     * @return \Pilipinews\Common\Crawler
+     * @param \Symfony\Component\DomCrawler\Crawler $dom
+     *
+     * @return \Symfony\Component\DomCrawler\Crawler
      */
-    protected function video(Crawler $crawler)
+    protected function video($dom)
     {
-        $callback = function (Crawler $crawler, $html)
+        $callback = function ($dom, $html)
         {
-            return '<p>VIDEO: ' . $crawler->attr('src') . '</p>';
+            /** @var \Symfony\Component\DomCrawler\Crawler $dom */
+            return '<p>VIDEO: ' . $dom->attr('src') . '</p>';
         };
 
-        return $this->replace($crawler, 'iframe', $callback);
+        return $this->replace($dom, 'iframe', $callback);
     }
 }

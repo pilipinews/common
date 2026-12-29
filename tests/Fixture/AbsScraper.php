@@ -3,17 +3,16 @@
 namespace Pilipinews\Common\Fixture;
 
 use Pilipinews\Common\Article;
-use Pilipinews\Common\Crawler;
-use Pilipinews\Common\Interfaces\ScraperInterface;
-use Pilipinews\Common\Scraper;
+use Pilipinews\Common\Parser;
+use Pilipinews\Common\ScraperInterface;
+use Pilipinews\Common\AbstractScraper;
 
 /**
- * ABS-CBN News Scraper
- *
  * @package Pilipinews
- * @author  Rougin Gutib <rougingutib@gmail.com>
+ *
+ * @author Rougin Gutib <rougingutib@gmail.com>
  */
-class AbsScraper extends Scraper implements ScraperInterface
+class AbsScraper extends AbstractScraper implements ScraperInterface
 {
     /**
      * @var string[]
@@ -32,7 +31,8 @@ class AbsScraper extends Scraper implements ScraperInterface
     /**
      * Returns the contents of an article.
      *
-     * @param  string $link
+     * @param string $link
+     *
      * @return \Pilipinews\Common\Article
      */
     public function scrape($link)
@@ -41,7 +41,7 @@ class AbsScraper extends Scraper implements ScraperInterface
 
         $title = $this->title('h1.news-title');
 
-        $this->remove((array) $this->removables);
+        $this->remove($this->removables);
 
         $body = $this->body('.article-content');
 
@@ -59,30 +59,47 @@ class AbsScraper extends Scraper implements ScraperInterface
 
         $html = $this->html($body, $this->texts);
 
-        $article = new Article($title, (string) $html);
+        $article = new Article($title, $html, '');
 
         return $article;
     }
 
     /**
+     * Initializes the crawler from a recorded fixture.
+     *
+     * @param string $link
+     *
+     * @return void
+     */
+    protected function prepare($link)
+    {
+        /** @var string */
+        $html = file_get_contents(__DIR__ . '/abs.html');
+
+        $this->dom = Parser::newDom($html);
+    }
+
+    /**
      * Converts an album element into a readable string.
      *
-     * @param  \Pilipinews\Common\Crawler $crawler
-     * @return \Pilipinews\Common\Crawler
+     * @param \Symfony\Component\DomCrawler\Crawler $dom
+     *
+     * @return \Symfony\Component\DomCrawler\Crawler
      */
-    protected function album(Crawler $crawler)
+    protected function album($dom)
     {
-        $callback = function (Crawler $crawler, $html)
+        $callback = function ($dom, $html)
         {
+            /** @var \Symfony\Component\DomCrawler\Crawler $dom */
             $results = array();
 
             $pattern = '.slider-for > div > img';
 
-            $items = $crawler->filter($pattern);
+            $items = $dom->filter($pattern);
 
             $pattern = '.slider-desc > .item-desc > p';
 
-            $texts = $crawler->filter($pattern);
+            $texts = $dom->filter($pattern);
 
             for ($i = 0; $i < $items->count(); $i++)
             {
@@ -100,92 +117,100 @@ class AbsScraper extends Scraper implements ScraperInterface
                 $results[] = str_replace(' - </', '</', $result);
             }
 
-            return implode("\n\n", (array) $results);
+            return implode("\n\n", $results);
         };
 
-        return $this->replace($crawler, '.media-content', $callback);
+        return $this->replace($dom, '.media-content', $callback);
     }
 
     /**
      * Converts an embedly elements into a readable string.
      *
-     * @param  \Pilipinews\Common\Crawler $crawler
-     * @return \Pilipinews\Common\Crawler
+     * @param \Symfony\Component\DomCrawler\Crawler $dom
+     *
+     * @return \Symfony\Component\DomCrawler\Crawler
      */
-    protected function embedly(Crawler $crawler)
+    protected function embedly($dom)
     {
-        $callback = function (Crawler $crawler)
+        $callback = function ($dom)
         {
-            $item = $crawler->filter('a')->first();
+            /** @var \Symfony\Component\DomCrawler\Crawler $dom */
+            $item = $dom->filter('a')->first();
 
             return 'EMBED: ' . $item->attr('href');
         };
 
-        return $this->replace($crawler, '.embedly-card', $callback);
+        return $this->replace($dom, '.embedly-card', $callback);
     }
 
     /**
      * Converts image elements into a readable string.
      *
-     * @param  \Pilipinews\Common\Crawler $crawler
-     * @return \Pilipinews\Common\Crawler
+     * @param \Symfony\Component\DomCrawler\Crawler $dom
+     *
+     * @return \Symfony\Component\DomCrawler\Crawler
      */
-    protected function image(Crawler $crawler)
+    protected function image($dom)
     {
-        $callback = function (Crawler $crawler, $html)
+        $callback = function ($dom, $html)
         {
-            $image = 'PHOTO: ' . $crawler->filter('img')->attr('src');
+            /** @var \Symfony\Component\DomCrawler\Crawler $dom */
+            $image = 'PHOTO: ' . $dom->filter('img')->attr('src');
 
-            $image = str_replace('?ext=.jpg', '', (string) $image);
+            $image = str_replace('?ext=.jpg', '', $image);
 
-            $text = '<p>' . $image . ' - ' . $crawler->text() . '</p>';
+            $text = '<p>' . $image . ' - ' . $dom->text() . '</p>';
 
-            if (strpos($html, '<em>') !== false)
+            if ($dom->filter('em')->count() > 0)
             {
-                $em = $crawler->filter('em')->first()->text();
+                $em = $dom->filter('em')->first()->text();
 
                 $text = str_replace($em, '(' . $em . ')', $text);
             }
 
-            return str_replace(' -   </', '</', (string) $text);
+            return str_replace(' -   </', '</', $text);
         };
 
-        return $this->replace($crawler, '.embed-wrap', $callback);
+        return $this->replace($dom, '.embed-wrap', $callback);
     }
 
     /**
      * Converts post elements into a readable string.
      *
-     * @param  \Pilipinews\Common\Crawler $crawler
-     * @return \Pilipinews\Common\Crawler
+     * @param \Symfony\Component\DomCrawler\Crawler $dom
+     *
+     * @return \Symfony\Component\DomCrawler\Crawler
      */
-    protected function post(Crawler $crawler)
+    protected function post($dom)
     {
-        $callback = function (Crawler $node, $html)
+        $callback = function ($node, $html)
         {
+            /** @var \Symfony\Component\DomCrawler\Crawler $node */
             return '<p>POST: ' . $node->attr('data-href') . '</p>';
         };
 
-        return $this->replace($crawler, '.fb-post', $callback);
+        return $this->replace($dom, '.fb-post', $callback);
     }
 
     /**
      * Converts video elements into a readable string.
      *
-     * @param  \Pilipinews\Common\Crawler $crawler
-     * @return \Pilipinews\Common\Crawler
+     * @param \Symfony\Component\DomCrawler\Crawler $dom
+     *
+     * @return \Symfony\Component\DomCrawler\Crawler
      */
-    protected function video(Crawler $crawler)
+    protected function video($dom)
     {
-        $callback = function (Crawler $crawler)
+        $callback = function ($dom)
         {
-            $element = $crawler->filter('iframe');
+            /** @var \Symfony\Component\DomCrawler\Crawler $dom */
+            $element = $dom->filter('iframe');
 
             $link = $element->attr('src');
 
             return '<p>VIDEO: ' . $link . '</p>';
         };
 
-        return $this->replace($crawler, '.op-interactive', $callback);
+        return $this->replace($dom, '.op-interactive', $callback);
     }
 }

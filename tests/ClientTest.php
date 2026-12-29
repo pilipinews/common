@@ -3,12 +3,11 @@
 namespace Pilipinews\Common;
 
 /**
- * Client Test
- *
  * @package Pilipinews
- * @author  Rougin Gutib <rougingutib@gmail.com>
+ *
+ * @author Rougin Gutib <rougingutib@gmail.com>
  */
-class ClientTest extends \PHPUnit_Framework_TestCase
+class ClientTest extends Testcase
 {
     /**
      * Tests Client::request.
@@ -17,8 +16,8 @@ class ClientTest extends \PHPUnit_Framework_TestCase
      */
     public function testRequestMethod()
     {
-        $html = Client::request('https://cnnphilippines.com/');
+        $html = Client::request('https://example.com/');
 
-        $this->assertTrue(strpos($html, 'CNN Philippines') !== false);
+        $this->assertTrue(strpos($html, 'Example Domain') !== false);
     }
 }

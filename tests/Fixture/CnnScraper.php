@@ -3,18 +3,16 @@
 namespace Pilipinews\Common\Fixture;
 
 use Pilipinews\Common\Article;
-use Pilipinews\Common\Client;
-use Pilipinews\Common\Interfaces\ScraperInterface;
-use Pilipinews\Common\Scraper;
-use Symfony\Component\DomCrawler\Crawler;
+use Pilipinews\Common\Parser;
+use Pilipinews\Common\ScraperInterface;
+use Pilipinews\Common\AbstractScraper;
 
 /**
- * CNN Philippines Scraper
- *
  * @package Pilipinews
- * @author  Rougin Gutib <rougingutib@gmail.com>
+ *
+ * @author Rougin Gutib <rougingutib@gmail.com>
  */
-class CnnScraper extends Scraper implements ScraperInterface
+class CnnScraper extends AbstractScraper implements ScraperInterface
 {
     /**
      * @var string[]
@@ -35,12 +33,13 @@ class CnnScraper extends Scraper implements ScraperInterface
     /**
      * Returns the contents of an article.
      *
-     * @param  string $link
+     * @param string $link
+     *
      * @return \Pilipinews\Common\Article
      */
     public function scrape($link)
     {
-        $this->prepare((string) $link);
+        $this->prepare($link);
 
         $title = $this->title('.title');
 
@@ -54,28 +53,46 @@ class CnnScraper extends Scraper implements ScraperInterface
 
         $search = '/pic.twitter.com\/(.*)- CNN/i';
 
-        $replace = (string) 'pic.twitter.com/$1 - CNN';
+        $replace = 'pic.twitter.com/$1 - CNN';
 
+        /** @var string */
         $html = preg_replace($search, $replace, $html);
 
         return new Article($title, $html, $link);
     }
 
     /**
+     * Initializes the crawler from a recorded fixture.
+     *
+     * @param string $link
+     *
+     * @return void
+     */
+    protected function prepare($link)
+    {
+        /** @var string */
+        $html = file_get_contents(__DIR__ . '/cnn.html');
+
+        $this->dom = Parser::newDom($html);
+    }
+
+    /**
      * Converts image elements into a readable string.
      *
-     * @param  \Symfony\Component\DomCrawler\Crawler $crawler
+     * @param \Symfony\Component\DomCrawler\Crawler $dom
+     *
      * @return \Symfony\Component\DomCrawler\Crawler
      */
-    protected function image(Crawler $crawler)
+    protected function image($dom)
     {
-        $callback = function (Crawler $crawler, $html)
+        $callback = function ($dom, $html)
         {
+            /** @var \Symfony\Component\DomCrawler\Crawler $dom */
             $base = 'https://cnnphilippines.com';
 
-            $link = $crawler->filter('img')->attr('src');
+            $link = $dom->filter('img')->attr('src');
 
-            $caption = $crawler->filter('.picture-caption');
+            $caption = $dom->filter('.picture-caption');
 
             if ($text = $caption->first()->text())
             {
@@ -85,26 +102,31 @@ class CnnScraper extends Scraper implements ScraperInterface
             return '<p>PHOTO: ' . $base . $link . $text . '</p>';
         };
 
-        return $this->replace($crawler, '.img-container.picture', $callback);
+        return $this->replace($dom, '.img-container.picture', $callback);
     }
 
     /**
      * Converts video elements to readable string.
      *
-     * @param  \Pilipinews\Common\Crawler $crawler
-     * @return \Pilipinews\Common\Crawler
+     * @param \Symfony\Component\DomCrawler\Crawler $dom
+     *
+     * @return \Symfony\Component\DomCrawler\Crawler
      */
-    protected function video(Crawler $crawler)
+    protected function video($dom)
     {
-        $callback = function (Crawler $crawler)
+        $callback = function ($dom)
         {
-            $embed = strpos($link = $crawler->attr('src'), 'embed');
+            /** @var \Symfony\Component\DomCrawler\Crawler $dom */
+            /** @var string $link */
+            $link = $dom->attr('src');
+
+            $embed = strpos($link, 'embed');
 
             $type = $embed !== false ? 'EMBED' : 'VIDEO';
 
             return '<p>' . $type . ': ' . $link . '</p><br><br><br>';
         };
 
-        return $this->replace($crawler, 'p > iframe', $callback);
+        return $this->replace($dom, 'p > iframe', $callback);
     }
 }

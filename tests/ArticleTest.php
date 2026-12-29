@@ -3,12 +3,11 @@
 namespace Pilipinews\Common;
 
 /**
- * Article Test
- *
  * @package Pilipinews
- * @author  Rougin Gutib <rougingutib@gmail.com>
+ *
+ * @author Rougin Gutib <rougingutib@gmail.com>
  */
-class ArticleTest extends \PHPUnit_Framework_TestCase
+class ArticleTest extends Testcase
 {
     /**
      * @var \Pilipinews\Common\Article
@@ -32,8 +31,10 @@ class ArticleTest extends \PHPUnit_Framework_TestCase
 
     /**
      * Initializes the article instance.
+     *
+     * @return void
      */
-    public function setUp()
+    protected function doSetUp()
     {
         $this->body = 'Lorem ipsum dolor sit amet ñunez';
 
@@ -45,13 +46,13 @@ class ArticleTest extends \PHPUnit_Framework_TestCase
     }
 
     /**
-     * Tests Article::body.
+     * Tests Article::getBody.
      *
      * @return void
      */
-    public function testBodyMethod()
+    public function testGetBodyMethod()
     {
-        $result = $this->article->body();
+        $result = $this->article->getBody();
 
         $expected = $this->body;
 
@@ -59,13 +60,13 @@ class ArticleTest extends \PHPUnit_Framework_TestCase
     }
 
     /**
-     * Tests Article::link.
+     * Tests Article::getLink.
      *
      * @return void
      */
-    public function testLinkMethod()
+    public function testGetLinkMethod()
     {
-        $result = $this->article->link();
+        $result = $this->article->getLink();
 
         $expected = $this->link;
 
@@ -73,13 +74,13 @@ class ArticleTest extends \PHPUnit_Framework_TestCase
     }
 
     /**
-     * Tests Article::title.
+     * Tests Article::getTitle.
      *
      * @return void
      */
-    public function testTitleMethod()
+    public function testGetTitleMethod()
     {
-        $result = $this->article->title();
+        $result = $this->article->getTitle();
 
         $expected = $this->title;
 
@@ -87,13 +88,13 @@ class ArticleTest extends \PHPUnit_Framework_TestCase
     }
 
     /**
-     * Tests Article::post.
+     * Tests Article::getPost.
      *
      * @return void
      */
-    public function testPostMethod()
+    public function testGetPostMethod()
     {
-        $result = $this->article->post();
+        $result = $this->article->getPost();
 
         $expected = mb_strtoupper($this->title, 'UTF-8');
 
