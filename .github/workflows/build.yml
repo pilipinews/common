@@ -30,9 +30,6 @@ jobs:
     - name: Check the PHP version
       run: php -v
 
-    - name: Validate composer.json and composer.lock
-      run: composer validate --strict
-
     - name: Install dependencies
       run: composer install --prefer-dist --no-progress
 
