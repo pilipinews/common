@@ -1,12 +1,11 @@
 <?php
 
-namespace Pilipinews\Common\Interfaces;
+namespace Pilipinews\Common;
 
 /**
- * Crawler Interface
- *
  * @package Pilipinews
- * @author  Rougin Gutib <rougingutib@gmail.com>
+ *
+ * @author Rougin Gutib <rougingutib@gmail.com>
  */
 interface CrawlerInterface
 {

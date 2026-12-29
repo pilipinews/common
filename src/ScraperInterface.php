@@ -1,19 +1,19 @@
 <?php
 
-namespace Pilipinews\Common\Interfaces;
+namespace Pilipinews\Common;
 
 /**
- * Scraper Interface
- *
  * @package Pilipinews
- * @author  Rougin Gutib <rougingutib@gmail.com>
+ *
+ * @author Rougin Gutib <rougingutib@gmail.com>
  */
 interface ScraperInterface
 {
     /**
      * Returns the contents of an article.
      *
-     * @param  string $link
+     * @param string $link
+     *
      * @return \Pilipinews\Common\Article
      */
     public function scrape($link);
