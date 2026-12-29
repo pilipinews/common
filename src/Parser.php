@@ -596,6 +596,8 @@ class Parser
 
         $markdown = str_replace(array('’', '‘'), '\'', $markdown);
 
+        $markdown = str_replace("\xc2\xa0", ' ', $markdown);
+
         $markdown = str_replace("\n\n\n", "\n\n", $markdown);
 
         $markdown = str_replace("\n ", "\n", $markdown);
