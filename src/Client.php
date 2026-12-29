@@ -116,7 +116,7 @@ class Client
         $result = curl_exec($this->curl);
 
         /** @var integer $code */
-        $code = curl_getinfo($this->curl, CURLINFO_RESPONSE_CODE);
+        $code = curl_getinfo($this->curl, CURLINFO_HTTP_CODE);
 
         $this->code = $code;
 
