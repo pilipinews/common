@@ -62,21 +62,6 @@ class CnnScraper extends AbstractScraper implements ScraperInterface
     }
 
     /**
-     * Initializes the crawler from a recorded fixture.
-     *
-     * @param string $link
-     *
-     * @return void
-     */
-    protected function prepare($link)
-    {
-        /** @var string */
-        $html = file_get_contents(__DIR__ . '/Plates/Cnn.html');
-
-        $this->dom = Parser::newDom($html);
-    }
-
-    /**
      * Converts image elements into a readable string.
      *
      * @param \Symfony\Component\DomCrawler\Crawler $dom
@@ -103,6 +88,21 @@ class CnnScraper extends AbstractScraper implements ScraperInterface
         };
 
         return $this->replace($dom, '.img-container.picture', $callback);
+    }
+
+    /**
+     * Initializes the crawler from a recorded fixture.
+     *
+     * @param string $link
+     *
+     * @return void
+     */
+    protected function prepare($link)
+    {
+        /** @var string */
+        $html = file_get_contents(__DIR__ . '/Plates/Cnn.html');
+
+        $this->dom = Parser::newDom($html);
     }
 
     /**

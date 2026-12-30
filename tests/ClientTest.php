@@ -14,10 +14,10 @@ class ClientTest extends Testcase
      *
      * @return void
      */
-    public function testRequestMethod()
+    public function test_passed_if_request_returns_content()
     {
-        $html = Client::request('https://example.com/');
+        $actual = Client::request('https://example.com/');
 
-        $this->assertTrue(strpos($html, 'Example Domain') !== false);
+        $this->assertTrue(strpos($actual, 'Example Domain') !== false);
     }
 }

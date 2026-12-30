@@ -40,4 +40,18 @@ abstract class AbstractCrawler implements CrawlerInterface
 
         return array_values(array_filter($items, 'is_string'));
     }
+
+    /**
+     * Returns the raw HTML of the specified link.
+     *
+     * @param string $link
+     *
+     * @return string
+     *
+     * @codeCoverageIgnore
+     */
+    protected function request($link)
+    {
+        return Client::request($link);
+    }
 }

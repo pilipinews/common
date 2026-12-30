@@ -62,6 +62,8 @@ abstract class AbstractScraper
      * @param string $link
      *
      * @return void
+     *
+     * @codeCoverageIgnore
      */
     protected function prepare($link)
     {
@@ -70,6 +72,20 @@ abstract class AbstractScraper
         $response = str_replace('<strong> </strong>', ' ', $response);
 
         $this->dom = Parser::newDom($response);
+    }
+
+    /**
+     * Returns the raw HTML of the specified link.
+     *
+     * @param string $link
+     *
+     * @return string
+     *
+     * @codeCoverageIgnore
+     */
+    protected function request($link)
+    {
+        return Client::request($link);
     }
 
     /**
@@ -116,7 +132,7 @@ abstract class AbstractScraper
 
             if ($node === null || $node->ownerDocument === null)
             {
-                return array('', '');
+                return array('', ''); // @codeCoverageIgnore
             }
 
             /** @var string */

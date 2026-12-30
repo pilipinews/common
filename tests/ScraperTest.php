@@ -14,49 +14,17 @@ use Pilipinews\Common\Fixture\RapScraper;
 class ScraperTest extends Testcase
 {
     /**
-     * Tests AbstractScraper::tweet.
-     *
-     * @return void
-     */
-    public function testTweetMethod()
-    {
-        $link = 'https://cnnphilippines.com/news/2018/09/11/AFP-tank-sightings-EDSA.html';
-
-        $expected = 'METRO MANILA (CNN PHILIPPINES, SEPTEMBER 11) - The Armed Forces of the Philippines (AFP) allayed the public\'s fears of stronger military presence in Metro Manila.
-
-"We wish to categorically state that there were no such sizeable movements of military aircraft or armoured vehicles," AFP Spokesman Col. Edgard Arevalo said in a statement.
-
-This after a video of a military tank plying EDSA surfaced on social media.
-
-TWEET: so i spotted 2 army tanks along edsa earlier going to school. Nation Adress??? Jk. pic.twitter.com/svQTBZIWak- josh (@johnjoshcarillo) September 10, 2018
-
-Arevalo said if these were true, they are considered "routine movements that are properly coordinated."
-
-"These transportations may happen any time of the day or night especially in localities where there are military camps. Some are even announced to the public in so far as they will not compromise operational security," he said.
-
-The AFP urged the public to stay calm as there is no cause for alarm, and called for a stop to misinformation.
-
-Talks of military tank sightings came amid President Rodrigo Duterte\'s plan that he will speak to the nation on Tuesday afternoon. Presidential Spokesperson Harry Roque on Monday said Duterte "wants to speak to the nation," without giving any possible topics, prompting speculations on what the President would talk about.';
-
-        $scraper = new CnnScraper;
-
-        $article = $scraper->scrape($link);
-
-        $result = $article->getBody();
-
-        $this->assertEquals($expected, $result);
-    }
-
-    /**
      * Tests AbstractScraper::remove.
      *
      * @return void
      */
-    public function testRemoveMethod()
+    public function test_passed_if_elements_are_removed()
     {
+        $self = new AbsScraper;
+
         $link = 'https://news.abs-cbn.com/news/09/18/17/law-student-nasawi-sa-atake-sa-puso-pamilya-kumbinsidong-dahil-ito-sa-hazing';
 
-        $expected = 'LAW STUDENT, NASAWI SA ATAKE SA PUSO; PAMILYA, KUMBINSIDONG DAHIL ITO SA HAZING
+        $expect = 'LAW STUDENT, NASAWI SA ATAKE SA PUSO; PAMILYA, KUMBINSIDONG DAHIL ITO SA HAZING
 
 VIDEO: https://www.youtube.com/embed/fmjy1h8yrGo?enablejsapi=1
 
@@ -134,13 +102,9 @@ Sa pahayag ng Aegis Juris Fraternity, sinabi naman nilang handa silang makipagtu
 
 - ULAT NINA LYZA AQUINO, ZYANN AMBROSIO AT KORI QUINTOS, ABS-CBN NEWS';
 
-        $scraper = new AbsScraper;
+        $actual = $self->scrape($link)->getPost();
 
-        $article = $scraper->scrape($link);
-
-        $result = $article->getPost();
-
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
@@ -148,11 +112,13 @@ Sa pahayag ng Aegis Juris Fraternity, sinabi naman nilang handa silang makipagtu
      *
      * @return void
      */
-    public function testHtmlMethod()
+    public function test_passed_if_html_is_converted()
     {
+        $self = new RapScraper;
+
         $link = 'https://www.rappler.com/nation/220222-duterte-signs-joint-resolution-extension-2018-budget-validity';
 
-        $expected = 'DUTERTE SIGNS RESOLUTION EXTENDING LIFE OF 2018 BUDGET FOR ANOTHER YEAR
+        $expect = 'DUTERTE SIGNS RESOLUTION EXTENDING LIFE OF 2018 BUDGET FOR ANOTHER YEAR
 
 PHOTO: https://assets.rappler.com/04780EAE781C459D9466A37B953A6D58/img/41334DCCAAD4410B9E00C353B4097C26/duterte-marco-polo-davao-journey-20th-dec82018-007.jpg - 2018 BUDGET EXTENSION. President Rodrigo Duterte delivers his speech during the Marco Polo Davao Journey @ 20 at the Marco Polo Davao on December 7, 2018. Photo by Robinson Niāal Jr/Presidential Photo
 
@@ -170,12 +136,40 @@ In the resolution, Duterte cited the need for funds to rehabilitate regions stil
 
 The House approved (https://www.rappler.com/nation/217573-house-3rd-reading-joint-resolution-extension-availability-2018-national-budget) the joint resolution on November 27, while the Senate gave its nod to the bill on December 3. - WITH REPORTS FROM PIA RANADA/RAPPLER.COM';
 
-        $scraper = new RapScraper;
+        $actual = $self->scrape($link)->getPost();
 
-        $article = $scraper->scrape($link);
+        $this->assertEquals($expect, $actual);
+    }
 
-        $result = $article->getPost();
+    /**
+     * Tests AbstractScraper::tweet.
+     *
+     * @return void
+     */
+    public function test_passed_if_tweet_is_converted()
+    {
+        $self = new CnnScraper;
 
-        $this->assertEquals($expected, $result);
+        $link = 'https://cnnphilippines.com/news/2018/09/11/AFP-tank-sightings-EDSA.html';
+
+        $expect = 'METRO MANILA (CNN PHILIPPINES, SEPTEMBER 11) - The Armed Forces of the Philippines (AFP) allayed the public\'s fears of stronger military presence in Metro Manila.
+
+"We wish to categorically state that there were no such sizeable movements of military aircraft or armoured vehicles," AFP Spokesman Col. Edgard Arevalo said in a statement.
+
+This after a video of a military tank plying EDSA surfaced on social media.
+
+TWEET: so i spotted 2 army tanks along edsa earlier going to school. Nation Adress??? Jk. pic.twitter.com/svQTBZIWak- josh (@johnjoshcarillo) September 10, 2018
+
+Arevalo said if these were true, they are considered "routine movements that are properly coordinated."
+
+"These transportations may happen any time of the day or night especially in localities where there are military camps. Some are even announced to the public in so far as they will not compromise operational security," he said.
+
+The AFP urged the public to stay calm as there is no cause for alarm, and called for a stop to misinformation.
+
+Talks of military tank sightings came amid President Rodrigo Duterte\'s plan that he will speak to the nation on Tuesday afternoon. Presidential Spokesperson Harry Roque on Monday said Duterte "wants to speak to the nation," without giving any possible topics, prompting speculations on what the President would talk about.';
+
+        $actual = $self->scrape($link)->getBody();
+
+        $this->assertEquals($expect, $actual);
     }
 }

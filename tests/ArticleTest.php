@@ -10,11 +10,6 @@ namespace Pilipinews\Common;
 class ArticleTest extends Testcase
 {
     /**
-     * @var \Pilipinews\Common\Article
-     */
-    protected $article;
-
-    /**
      * @var string
      */
     protected $body = '';
@@ -23,6 +18,11 @@ class ArticleTest extends Testcase
      * @var string
      */
     protected $link = '';
+
+    /**
+     * @var \Pilipinews\Common\Article
+     */
+    protected $self;
 
     /**
      * @var string
@@ -38,11 +38,11 @@ class ArticleTest extends Testcase
     {
         $this->body = 'Lorem ipsum dolor sit amet ñunez';
 
-        $this->title = 'Hello World Juañito';
-
         $this->link = 'https://www.sunstar.com.ph/article/1763669';
 
-        $this->article = new Article($this->title, $this->body, $this->link);
+        $this->title = 'Hello World Juañito';
+
+        $this->self = new Article($this->title, $this->body, $this->link);
     }
 
     /**
@@ -50,13 +50,13 @@ class ArticleTest extends Testcase
      *
      * @return void
      */
-    public function testGetBodyMethod()
+    public function test_passed_if_body_is_returned()
     {
-        $result = $this->article->getBody();
+        $expect = $this->body;
 
-        $expected = $this->body;
+        $actual = $this->self->getBody();
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
@@ -64,27 +64,13 @@ class ArticleTest extends Testcase
      *
      * @return void
      */
-    public function testGetLinkMethod()
+    public function test_passed_if_link_is_returned()
     {
-        $result = $this->article->getLink();
+        $expect = $this->link;
 
-        $expected = $this->link;
+        $actual = $this->self->getLink();
 
-        $this->assertEquals($expected, $result);
-    }
-
-    /**
-     * Tests Article::getTitle.
-     *
-     * @return void
-     */
-    public function testGetTitleMethod()
-    {
-        $result = $this->article->getTitle();
-
-        $expected = $this->title;
-
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
     }
 
     /**
@@ -92,14 +78,28 @@ class ArticleTest extends Testcase
      *
      * @return void
      */
-    public function testGetPostMethod()
+    public function test_passed_if_post_is_returned()
     {
-        $result = $this->article->getPost();
+        $expect = mb_strtoupper($this->title, 'UTF-8');
 
-        $expected = mb_strtoupper($this->title, 'UTF-8');
+        $expect .= "\n\n" . $this->body;
 
-        $expected .= "\n\n" . $this->body;
+        $actual = $this->self->getPost();
 
-        $this->assertEquals($expected, $result);
+        $this->assertEquals($expect, $actual);
+    }
+
+    /**
+     * Tests Article::getTitle.
+     *
+     * @return void
+     */
+    public function test_passed_if_title_is_returned()
+    {
+        $expect = $this->title;
+
+        $actual = $this->self->getTitle();
+
+        $this->assertEquals($expect, $actual);
     }
 }

@@ -59,21 +59,6 @@ class RapScraper extends AbstractScraper implements ScraperInterface
     }
 
     /**
-     * Initializes the crawler from a recorded fixture.
-     *
-     * @param string $link
-     *
-     * @return void
-     */
-    protected function prepare($link)
-    {
-        /** @var string */
-        $html = file_get_contents(__DIR__ . '/Plates/Rap.html');
-
-        $this->dom = Parser::newDom($html);
-    }
-
-    /**
      * Converts image elements to readable string.
      *
      * @param \Symfony\Component\DomCrawler\Crawler $dom
@@ -104,6 +89,21 @@ class RapScraper extends AbstractScraper implements ScraperInterface
         };
 
         return $this->replace($dom, 'p.caption', $callback);
+    }
+
+    /**
+     * Initializes the crawler from a recorded fixture.
+     *
+     * @param string $link
+     *
+     * @return void
+     */
+    protected function prepare($link)
+    {
+        /** @var string */
+        $html = file_get_contents(__DIR__ . '/Plates/Rap.html');
+
+        $this->dom = Parser::newDom($html);
     }
 
     /**

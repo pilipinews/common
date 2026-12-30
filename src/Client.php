@@ -47,6 +47,8 @@ class Client
      * @param string $url
      *
      * @return string
+     *
+     * @codeCoverageIgnore
      */
     public static function asArchive($url)
     {
@@ -143,11 +145,13 @@ class Client
 
         if ($this->code() >= 400 || $result === '')
         {
+            // @codeCoverageIgnoreStart
             $fallback = new self;
 
             $fallback->set(CURLOPT_FOLLOWLOCATION, 1);
 
             $result = $fallback->url(self::asArchive($url))->execute();
+            // @codeCoverageIgnoreEnd
         }
 
         return $result;

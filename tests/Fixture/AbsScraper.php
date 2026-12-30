@@ -65,21 +65,6 @@ class AbsScraper extends AbstractScraper implements ScraperInterface
     }
 
     /**
-     * Initializes the crawler from a recorded fixture.
-     *
-     * @param string $link
-     *
-     * @return void
-     */
-    protected function prepare($link)
-    {
-        /** @var string */
-        $html = file_get_contents(__DIR__ . '/Plates/Abs.html');
-
-        $this->dom = Parser::newDom($html);
-    }
-
-    /**
      * Converts an album element into a readable string.
      *
      * @param \Symfony\Component\DomCrawler\Crawler $dom
@@ -91,7 +76,7 @@ class AbsScraper extends AbstractScraper implements ScraperInterface
         $callback = function ($dom, $html)
         {
             /** @var \Symfony\Component\DomCrawler\Crawler $dom */
-            $results = array();
+            $photos = array();
 
             $pattern = '.slider-for > div > img';
 
@@ -112,12 +97,12 @@ class AbsScraper extends AbstractScraper implements ScraperInterface
                     $text = $texts->eq($i)->text();
                 }
 
-                $result = '<p>' . $link . ' - ' . $text . '</p>';
+                $photo = '<p>' . $link . ' - ' . $text . '</p>';
 
-                $results[] = str_replace(' - </', '</', $result);
+                $photos[] = str_replace(' - </', '</', $photo);
             }
 
-            return implode("\n\n", $results);
+            return implode("\n\n", $photos);
         };
 
         return $this->replace($dom, '.media-content', $callback);
@@ -190,6 +175,21 @@ class AbsScraper extends AbstractScraper implements ScraperInterface
         };
 
         return $this->replace($dom, '.fb-post', $callback);
+    }
+
+    /**
+     * Initializes the crawler from a recorded fixture.
+     *
+     * @param string $link
+     *
+     * @return void
+     */
+    protected function prepare($link)
+    {
+        /** @var string */
+        $html = file_get_contents(__DIR__ . '/Plates/Abs.html');
+
+        $this->dom = Parser::newDom($html);
     }
 
     /**
