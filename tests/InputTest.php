@@ -230,7 +230,7 @@ class InputTest extends Testcase
      */
     public function test_int_array_with_float()
     {
-        $this->expectException('Exception');
+        $this->doExpectException('Exception');
 
         $items = array(1, 2.5, 3, '4', 5, 6);
 
@@ -368,7 +368,7 @@ class InputTest extends Testcase
 
         $input = new Input($data);
 
-        $this->expectException('Exception');
+        $this->doExpectException('Exception');
 
         $input->getAsPureFloat('test');
     }
@@ -396,7 +396,7 @@ class InputTest extends Testcase
 
         $input = new Input($data);
 
-        $this->expectException('Exception');
+        $this->doExpectException('Exception');
 
         $input->getAsPureInt('test');
     }
@@ -424,7 +424,7 @@ class InputTest extends Testcase
 
         $input = new Input($data);
 
-        $this->expectException('Exception');
+        $this->doExpectException('Exception');
 
         $input->getAsPureString('test');
     }
@@ -446,7 +446,7 @@ class InputTest extends Testcase
      */
     public function test_str_array_with_int()
     {
-        $this->expectException('Exception');
+        $this->doExpectException('Exception');
 
         $input = array('hello', 'world', 1);
 

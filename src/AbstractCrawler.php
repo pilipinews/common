@@ -19,8 +19,8 @@ abstract class AbstractCrawler implements CrawlerInterface
     /**
      * Returns the links that contain the specified string.
      *
-     * @param array<int|string, string|null> $items
-     * @param string                         $needle
+     * @param mixed[] $items
+     * @param string  $needle
      *
      * @return string[]
      */
