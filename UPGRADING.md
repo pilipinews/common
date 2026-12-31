@@ -59,6 +59,23 @@ The abstract `Scraper` base class was renamed to `AbstractScraper`:
 +use Pilipinews\Common\AbstractScraper;
 ```
 
+### Rename of `AbstractScraper` helpers
+
+Several protected helpers on `AbstractScraper` were renamed for clarity:
+
+``` diff
+-$this->prepare($link);
+-$this->title($element);
+-$this->body($element);
+-$this->html($dom);
+-$this->tweet($dom);
++$this->load($link);
++$this->getTitle($element);
++$this->getBody($element);
++$this->toText($dom);
++$this->getTweet($dom);
+```
+
 ### Rename of `Crawler` to `AbstractCrawler`
 
 Its link-filtering logic now lives on the abstract `AbstractCrawler` base which also implements `CrawlerInterface`:
@@ -71,6 +88,13 @@ Its link-filtering logic now lives on the abstract `AbstractCrawler` base which 
 +use Pilipinews\Common\AbstractCrawler;
 +
 +class Crawler extends AbstractCrawler
+```
+
+The `filterLinks` helper was also renamed to `getLinks`:
+
+``` diff
+-$this->filterLinks($items, $needle);
++$this->getLinks($items, $needle);
 ```
 
 ### Removal of `Collector`

@@ -16,6 +16,83 @@ Install `Common` via [Composer](https://getcomposer.org/):
 $ composer require pilipinews/common
 ```
 
+## Basic usage
+
+A `pilipinews/<site>` package provides two classes in the `Pilipinews\Website\<Site>\` namespace:
+
+- `Crawler` — `crawl()` returns an array of article URLs.
+- `Scraper` — `scrape($link)` returns a `Pilipinews\Common\Article`.
+
+``` php
+use Pilipinews\Common\Article;
+
+$article = new Article('Title', 'Body', 'https://example.com/');
+
+echo $article->getTitle(); // "Title"
+echo $article->getBody(); // "Body"
+echo $article->getPost(); // title + body
+```
+
+### Scraping articles
+
+`AbstractScraper` provides reusable helpers, so most outlets only need a few selectors:
+
+| Method | Purpose |
+| --- | --- |
+| `load($link)` | Fetches the page and loads it into `$this->dom`. |
+| `getBody($element)` | Returns the article body element as a `DomCrawler`. |
+| `getTitle($element, $removable)` | Returns the article title text. |
+| `toText($dom, $removables)` | Converts the body into the final post text. |
+| `remove($elements)` | Removes unwanted DOM nodes. |
+| `replace($dom, $element, $callback)` | Replaces a node with generated text. |
+| `getTweet($dom)` | Converts an embedded tweet into text. |
+| `getImage($dom, $selector, $base)` | Converts an image into `PHOTO: ...`. |
+| `getVideo($dom, $selector)` | Converts a video/iframe into text. |
+
+``` php
+class Scraper extends AbstractScraper implements ScraperInterface
+{
+    public function scrape($link)
+    {
+        $this->load($link);
+
+        $title = $this->getTitle('h1');
+
+        $body = $this->getBody('.article-full-body');
+
+        $html = $this->toText($body);
+
+        return new Article($title, $html, $link);
+    }
+}
+```
+
+### Crawling news links
+
+A `Crawler` requests a listing page and uses `$this->getLinks($links, $needle)` to keep article URLs:
+
+ ```php
+class Crawler extends AbstractCrawler
+{
+    public function crawl()
+    {
+        $client = $this->request('https://example.com/');
+
+        $dom = Parser::newDom($client);
+
+        $cb = function ($node)
+        {
+            /** @var \Symfony\Component\DomCrawler\Crawler $node */
+            return $node->attr('href');
+        };
+
+        $items = $dom->filter('.article a')->each($cb);
+
+        return $this->getLinks($items, '/article/');
+    }
+}
+```
+
 ## Supported websites
 
 | Website | Package |
@@ -32,98 +109,6 @@ $ composer require pilipinews/common
 | [Philippine News Agency](https://www.pna.gov.ph/) | [`pilipinews/pna`](https://github.com/pilipinews/pna) |
 | [Rappler News](https://www.rappler.com/) | [`pilipinews/rappler`](https://github.com/pilipinews/rappler) |
 | [Sunstar News](https://www.sunstar.com.ph/) | [`pilipinews/sunstar`](https://github.com/pilipinews/sunstar) |
-| [Philippine Information Agency](https://pia.gov.ph/) | [`pilipinews/pia`](https://github.com/pilipinews/pia) |
-
-## Basic usage
-
-A `pilipinews/<site>` package provides two classes in the `Pilipinews\Website\<Site>\` namespace:
-
-- `Crawler` — `crawl()` returns an array of article URLs.
-- `Scraper` — `scrape($link)` returns a `Pilipinews\Common\Article`.
-
-```php
-use Pilipinews\Common\Article;
-
-$article = new Article('Title', 'Body', 'https://example.com/');
-
-echo $article->getTitle(); // "Title"
-echo $article->getBody();  // "Body"
-echo $article->getPost();  // title + body, ready to post
-```
-
-`AbstractScraper` provides reusable helpers, so most outlets only need a few selectors:
-
-| Method | Purpose |
-| --- | --- |
-| `prepare($link)` | Fetch the page and load it into `$this->dom`. |
-| `body($element)` | Return the article body element as a `DomCrawler`. |
-| `title($element)` | Return the article title text. |
-| `html($dom, $removables)` | Convert the body into the final post text. |
-| `remove($elements)` | Remove unwanted DOM nodes. |
-| `replace($dom, $element, $callback)` | Replace a node with generated text. |
-| `tweet($dom)` | Convert an embedded tweet into text. |
-| `getImage($dom, $selector, $base)` | Convert an image into `PHOTO: ...`. |
-| `getVideo($dom, $selector)` | Convert a video/iframe into text. |
-
-A minimal `Scraper` (see `pilipinews/bulletin` or `pilipinews/philstar`):
-
-```php
-class Scraper extends AbstractScraper implements ScraperInterface
-{
-    public function scrape($link)
-    {
-        $this->prepare($link);
-
-        $title = $this->title('h1');
-
-        $body = $this->body('.article-full-body');
-
-        return new Article($title, $this->html($body), $link);
-    }
-}
-```
-
-A `Crawler` requests a listing page and uses `$this->filterLinks($links, $needle)` to keep article URLs. `Parser::fromJson()` / `Parser::fromJsonLd()` extract the `__NEXT_DATA__` and JSON-LD payloads used by some sites, and `Parser::newDom()` creates a DOM from HTML.
-
-## Adding an outlet
-
-Copy an existing outlet (e.g. `Bulletin/`) and adjust:
-
-- `composer.json` — `name`, the `Pilipinews\Website\<Site>\` autoload mapping, and `"pilipinews/common": "~0.2"`.
-- `src/Crawler.php`, `src/Scraper.php`.
-- `tests/Articles/*.txt`, `tests/ScraperTest.php`, `tests/Testcase.php`.
-- `phpunit.xml`, `phpstan.neon`, `phpstyle.php`, `.editorconfig`, `README.md`, `LICENSE.md`, `CHANGELOG.md`, `AGENTS.md`, `.github/`.
-
-Article fixtures in `tests/Articles/*.txt` follow one of two formats:
-
-- **"line 1 = URL"** — line 1 is the URL, line 2 blank, the rest is the expected post body (Gma, Rappler, Sunstar).
-- **"whole file"** — the whole file is the expected body; the URL is derived from the filename (all other outlets).
-
-Register the outlet in the app's `app/sites.php` (`name`, `crawler`, `scraper`, `source`).
-
-All packages target **PHP 5.3** — use `array()` instead of `[]`, and no scalar type hints, return types, traits, `::class`, or `??`. Style is enforced by `phpstyle.php` (Allman braces, 4-space indent, LF endings). Run `composer test`, `composer analyze`, and `composer restyle` inside the package.
-
-## Developing against local Common
-
-The crawler packages resolve `pilipinews/common` from Packagist, so local `Common/` edits aren't picked up until `common` is re-published. To develop against the local copy, add a path repository and loosen the constraint:
-
-```json
-{
-    "repositories":
-    [
-        {
-            "type": "path",
-            "url": "../Common"
-        }
-    ],
-    "require":
-    {
-        "pilipinews/common": "dev-master"
-    }
-}
-```
-
-Then run `composer update` inside the package. Revert both changes before tagging or publishing.
 
 ## Changelog
 
