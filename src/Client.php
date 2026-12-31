@@ -69,28 +69,23 @@ class Client
 
         $data = json_decode($response, true);
 
-        $timestamp = '';
-        $snapshot = '';
+        $list = is_array($data) ? $data : array();
 
-        if (is_array($data)
-            && isset($data['archived_snapshots']) && is_array($data['archived_snapshots'])
-            && isset($data['archived_snapshots']['closest']) && is_array($data['archived_snapshots']['closest']))
-        {
-            $list = $data['archived_snapshots'];
+        $input = new Input($list);
 
-            $closest = $list['closest'];
+        $snaps = $input->asData('archived_snapshots');
 
-            if (isset($closest['available']) && $closest['available'] === true
-                && isset($closest['url']) && is_string($closest['url'])
-                && isset($closest['timestamp']) && is_string($closest['timestamp']))
-            {
-                $snapshot = $closest['url'];
+        $closest = $snaps->asData('closest');
 
-                $timestamp = $closest['timestamp'];
-            }
-        }
+        $available = $closest->asBool('available');
 
-        if ($timestamp !== '' && $snapshot !== '')
+        $snapshot = $closest->asStr('url');
+
+        $timestamp = $closest->asStr('timestamp');
+
+        $valid = $available && $snapshot !== null;
+
+        if ($timestamp !== null && $valid)
         {
             $search = '/web/' . $timestamp . '/';
 
