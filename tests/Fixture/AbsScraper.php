@@ -37,13 +37,13 @@ class AbsScraper extends AbstractScraper implements ScraperInterface
      */
     public function scrape($link)
     {
-        $this->prepare(mb_strtolower($link));
+        $this->load(mb_strtolower($link));
 
-        $title = $this->title('h1.news-title');
+        $title = $this->getTitle('h1.news-title');
 
         $this->remove($this->removables);
 
-        $body = $this->body('.article-content');
+        $body = $this->getBody('.article-content');
 
         $body = $this->album($body);
 
@@ -51,13 +51,13 @@ class AbsScraper extends AbstractScraper implements ScraperInterface
 
         $body = $this->image($body);
 
-        $body = $this->tweet($body);
+        $body = $this->getTweet($body);
 
         $body = $this->video($body);
 
         $body = $this->post($body);
 
-        $html = $this->html($body, $this->texts);
+        $html = $this->toText($body, $this->texts);
 
         $article = new Article($title, $html, '');
 
@@ -184,7 +184,7 @@ class AbsScraper extends AbstractScraper implements ScraperInterface
      *
      * @return void
      */
-    protected function prepare($link)
+    protected function load($link)
     {
         /** @var string */
         $html = file_get_contents(__DIR__ . '/Plates/Abs.html');

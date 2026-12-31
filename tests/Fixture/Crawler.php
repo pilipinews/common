@@ -18,15 +18,4 @@ class Crawler extends AbstractCrawler
     {
         return array();
     }
-
-    /**
-     * @param array<int|string, string|null> $items
-     * @param string                         $needle
-     *
-     * @return string[]
-     */
-    public function links($items, $needle)
-    {
-        return $this->filterLinks($items, $needle);
-    }
 }

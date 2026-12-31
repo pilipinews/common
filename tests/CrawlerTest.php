@@ -27,7 +27,7 @@ class CrawlerTest extends Testcase
     }
 
     /**
-     * Tests AbstractCrawler::filterLinks.
+     * Tests AbstractCrawler::getLinks.
      *
      * @return void
      */
@@ -46,7 +46,7 @@ class CrawlerTest extends Testcase
             'https://example.com/news/2',
         );
 
-        $actual = $this->self->links($items, '/news/');
+        $actual = $this->self->getLinks($items, '/news/');
 
         $this->assertEquals($expect, $actual);
     }

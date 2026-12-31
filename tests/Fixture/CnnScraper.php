@@ -39,17 +39,17 @@ class CnnScraper extends AbstractScraper implements ScraperInterface
      */
     public function scrape($link)
     {
-        $this->prepare($link);
+        $this->load($link);
 
-        $title = $this->title('.title');
+        $title = $this->getTitle('.title');
 
-        $body = $this->body('.article-maincontent-p');
+        $body = $this->getBody('.article-maincontent-p');
 
         $body = $this->image($body);
 
-        $body = $this->video($this->tweet($body));
+        $body = $this->video($this->getTweet($body));
 
-        $html = $this->html($body, $this->reload);
+        $html = $this->toText($body, $this->reload);
 
         $search = '/pic.twitter.com\/(.*)- CNN/i';
 
@@ -97,7 +97,7 @@ class CnnScraper extends AbstractScraper implements ScraperInterface
      *
      * @return void
      */
-    protected function prepare($link)
+    protected function load($link)
     {
         /** @var string */
         $html = file_get_contents(__DIR__ . '/Plates/Cnn.html');

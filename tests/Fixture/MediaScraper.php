@@ -23,7 +23,7 @@ class MediaScraper extends AbstractScraper implements ScraperInterface
      */
     public function scrape($link)
     {
-        $this->prepare($link);
+        $this->load($link);
 
         $dom = $this->dom;
 
@@ -37,7 +37,7 @@ class MediaScraper extends AbstractScraper implements ScraperInterface
 
         $dom = $this->getVideo($dom, '.video');
 
-        return new Article('', $this->html($dom), '');
+        return new Article('', $this->toText($dom), '');
     }
 
     /**
@@ -47,7 +47,7 @@ class MediaScraper extends AbstractScraper implements ScraperInterface
      *
      * @return void
      */
-    protected function prepare($link)
+    protected function load($link)
     {
         /** @var string */
         $html = file_get_contents(__DIR__ . '/Plates/media.html');

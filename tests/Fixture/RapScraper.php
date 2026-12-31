@@ -37,13 +37,13 @@ class RapScraper extends AbstractScraper implements ScraperInterface
      */
     public function scrape($link)
     {
-        $this->prepare(mb_strtolower($link));
+        $this->load(mb_strtolower($link));
 
-        $title = $this->title('.select-headline');
+        $title = $this->getTitle('.select-headline');
 
         $this->remove($this->removables);
 
-        $body = $this->body('.storypage-divider');
+        $body = $this->getBody('.storypage-divider');
 
         $body = $this->image($body);
 
@@ -51,9 +51,9 @@ class RapScraper extends AbstractScraper implements ScraperInterface
 
         $body = $this->video($body);
 
-        $body = $this->tweet($body);
+        $body = $this->getTweet($body);
 
-        $html = $this->html($body, $this->texts);
+        $html = $this->toText($body, $this->texts);
 
         return new Article($title, $html, '');
     }
@@ -98,7 +98,7 @@ class RapScraper extends AbstractScraper implements ScraperInterface
      *
      * @return void
      */
-    protected function prepare($link)
+    protected function load($link)
     {
         /** @var string */
         $html = file_get_contents(__DIR__ . '/Plates/Rap.html');
