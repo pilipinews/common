@@ -24,11 +24,16 @@ abstract class AbstractCrawler implements CrawlerInterface
      *
      * @return string[]
      */
-    protected function filterLinks($items, $needle)
+    public function getLinks($items, $needle)
     {
-        $callback = function ($link) use ($needle)
+        $cb = function ($link) use ($needle)
         {
-            if (! is_string($link) || strpos($link, $needle) === false)
+            if (! is_string($link))
+            {
+                return null;
+            }
+
+            if (strpos($link, $needle) === false)
             {
                 return null;
             }
@@ -36,9 +41,11 @@ abstract class AbstractCrawler implements CrawlerInterface
             return $link;
         };
 
-        $items = array_map($callback, $items);
+        $items = array_map($cb, $items);
 
-        return array_values(array_filter($items, 'is_string'));
+        $items = array_filter($items, 'is_string');
+
+        return array_values($items);
     }
 
     /**

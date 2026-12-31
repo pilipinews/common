@@ -57,7 +57,9 @@ class Client
             return $url;
         }
 
-        $api = 'https://archive.org/wayback/available?url=' . urlencode($url);
+        $query = urlencode($url);
+
+        $api = 'https://archive.org/wayback/available?url=' . $query;
 
         $client = new self;
 
@@ -74,7 +76,9 @@ class Client
             && isset($data['archived_snapshots']) && is_array($data['archived_snapshots'])
             && isset($data['archived_snapshots']['closest']) && is_array($data['archived_snapshots']['closest']))
         {
-            $closest = $data['archived_snapshots']['closest'];
+            $list = $data['archived_snapshots'];
+
+            $closest = $list['closest'];
 
             if (isset($closest['available']) && $closest['available'] === true
                 && isset($closest['url']) && is_string($closest['url'])
@@ -90,7 +94,9 @@ class Client
         {
             $search = '/web/' . $timestamp . '/';
 
-            return str_replace($search, '/web/' . $timestamp . 'id_/', $snapshot);
+            $link = '/web/' . $timestamp . 'id_/';
+
+            return str_replace($search, $link, $snapshot);
         }
 
         return 'https://web.archive.org/web/' . $url;
@@ -150,7 +156,9 @@ class Client
 
             $fallback->set(CURLOPT_FOLLOWLOCATION, 1);
 
-            $result = $fallback->url(self::asArchive($url))->execute();
+            $archive = self::asArchive($url);
+
+            $result = $fallback->url($archive)->execute();
             // @codeCoverageIgnoreEnd
         }
 

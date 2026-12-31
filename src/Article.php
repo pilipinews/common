@@ -67,7 +67,9 @@ class Article
      */
     public function getPost()
     {
-        return mb_strtoupper($this->title, 'UTF-8') . "\n\n" . $this->body;
+        $title = mb_strtoupper($this->title, 'UTF-8');
+
+        return $title . "\n\n" . $this->body;
     }
 
     /**

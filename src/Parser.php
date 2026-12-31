@@ -25,7 +25,9 @@ class Parser
     {
         $regex = '/<script id="__NEXT_DATA__" type="application\/json">(.*?)<\/script>/s';
 
-        $json = preg_match($regex, $html, $match) === 1 ? $match[1] : '';
+        $found = preg_match($regex, $html, $match);
+
+        $json = $found === 1 ? $match[1] : '';
 
         $data = json_decode($json, true);
 
@@ -43,7 +45,9 @@ class Parser
     {
         $regex = '/<script type="application\/ld\+json"\>(.*?)<\/script\>/i';
 
-        $json = preg_match($regex, $html, $match) === 1 ? $match[1] : '';
+        $found = preg_match($regex, $html, $match);
+
+        $json = $found === 1 ? $match[1] : '';
 
         $data = json_decode($json, true);
 
@@ -89,7 +93,9 @@ class Parser
      */
     protected function parse($html)
     {
-        $html = str_replace(array("\r\n", "\r"), "\n", $html);
+        $needle = array("\r\n", "\r");
+
+        $html = str_replace($needle, "\n", $html);
 
         if (trim($html) === '')
         {
@@ -100,13 +106,17 @@ class Parser
 
         $previous = libxml_use_internal_errors(true);
 
-        $document->loadHTML('<?xml encoding="UTF-8">' . $html);
+        $html = '<?xml encoding="UTF-8">' . $html;
+
+        $document->loadHTML($html);
 
         libxml_clear_errors();
 
         libxml_use_internal_errors($previous);
 
-        $body = $document->getElementsByTagName('body')->item(0);
+        $nodes = $document->getElementsByTagName('body');
+
+        $body = $nodes->item(0);
 
         if ($body === null)
         {
@@ -155,7 +165,9 @@ class Parser
     {
         if ($node->nodeType === XML_TEXT_NODE)
         {
-            return $node->nodeValue === null ? '' : $node->nodeValue;
+            $value = $node->nodeValue;
+
+            return $value === null ? '' : $value;
         }
 
         if ($node->nodeType === XML_COMMENT_NODE)
@@ -254,7 +266,13 @@ class Parser
 
         $markdown = $text . ' (' . $href . ')';
 
-        if ($href === $text && preg_match('/^[A-Za-z][A-Za-z0-9.+-]{1,31}:[^<>\x00-\x20]*/i', $href) === 1)
+        $pattern = '/^[A-Za-z][A-Za-z0-9.+-]{1,31}:[^<>\x00-\x20]*/i';
+
+        $same = $href === $text;
+
+        $found = preg_match($pattern, $href);
+
+        if ($same && $found === 1)
         {
             $markdown = $href;
         }
@@ -404,14 +422,30 @@ class Parser
 
         foreach ($node->childNodes as $child)
         {
-            if ($child instanceof DOMElement && $child->nodeName === 'li')
+            if (! ($child instanceof DOMElement))
             {
-                $value = trim($this->convertChildren($child));
-
-                $items[] = $ordered ? $position . '. ' . $value : '* ' . $value;
-
-                $position++;
+                continue;
             }
+
+            if ($child->nodeName !== 'li')
+            {
+                continue;
+            }
+
+            $value = trim($this->convertChildren($child));
+
+            if ($ordered)
+            {
+                $text = $position . '. ' . $value;
+            }
+            else
+            {
+                $text = '* ' . $value;
+            }
+
+            $items[] = $text;
+
+            $position++;
         }
 
         return "\n" . implode("\n", $items) . "\n";
@@ -483,12 +517,19 @@ class Parser
 
         foreach ($node->childNodes as $child)
         {
-            if ($child instanceof DOMElement && $child->nodeName === 'tr')
+            if (! ($child instanceof DOMElement))
             {
-                $value = $this->convertTableRow($child, '');
-
-                $rows[] = trim($value);
+                continue;
             }
+
+            if ($child->nodeName !== 'tr')
+            {
+                continue;
+            }
+
+            $value = $this->convertTableRow($child, '');
+
+            $rows[] = trim($value);
         }
 
         return "\n" . implode("\n", $rows);
@@ -523,11 +564,16 @@ class Parser
         {
             if ($item instanceof DOMElement)
             {
-                $value = str_replace("\n", ' ', $this->convertChildren($item));
+                $text = $this->convertChildren($item);
+
+                $value = str_replace("\n", ' ', $text);
 
                 $value = trim($value);
 
-                $value !== '' && array_push($children, $value);
+                if ($value !== '')
+                {
+                    array_push($children, $value);
+                }
             }
         }
 
@@ -590,11 +636,17 @@ class Parser
 
         $markdown = $this->encode('\]', ']', $markdown);
 
-        $markdown = str_replace(array('—', '–', '\-'), '-', $markdown);
+        $needle = array('—', '–', '\-');
 
-        $markdown = str_replace(array('“', '”'), '"', $markdown);
+        $markdown = str_replace($needle, '-', $markdown);
 
-        $markdown = str_replace(array('’', '‘'), '\'', $markdown);
+        $needle = array('“', '”');
+
+        $markdown = str_replace($needle, '"', $markdown);
+
+        $needle = array('’', '‘');
+
+        $markdown = str_replace($needle, '\'', $markdown);
 
         $markdown = str_replace("\xc2\xa0", ' ', $markdown);
 
@@ -623,14 +675,32 @@ class Parser
      */
     protected function encode($from, $text, $html, $whole = true)
     {
-        $html = str_replace($from . ' ', $text . ' ', $html);
+        $left = $from . ' ';
 
-        $html = str_replace(' ' . $from, ' ' . $text, $html);
+        $right = $text . ' ';
 
-        $html = str_replace('>' . $from, '>' . $text, $html);
+        $html = str_replace($left, $right, $html);
 
-        $html = str_replace($from . '<', $text . '<', $html);
+        $left = ' ' . $from;
 
-        return $whole ? str_replace($from, $text, $html) : $html;
+        $right = ' ' . $text;
+
+        $html = str_replace($left, $right, $html);
+
+        $left = '>' . $from;
+
+        $right = '>' . $text;
+
+        $html = str_replace($left, $right, $html);
+
+        $left = $from . '<';
+
+        $right = $text . '<';
+
+        $html = str_replace($left, $right, $html);
+
+        $result = str_replace($from, $text, $html);
+
+        return $whole ? $result : $html;
     }
 }
