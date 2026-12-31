@@ -110,11 +110,9 @@ class Client
     /**
      * Performs the cURL session.
      *
-     * @param boolean $close
-     *
      * @return string
      */
-    public function execute($close = true)
+    public function execute()
     {
         $result = curl_exec($this->curl);
 
@@ -122,8 +120,6 @@ class Client
         $code = curl_getinfo($this->curl, CURLINFO_HTTP_CODE);
 
         $this->code = $code;
-
-        $close && curl_close($this->curl);
 
         return is_string($result) ? $result : '';
     }
