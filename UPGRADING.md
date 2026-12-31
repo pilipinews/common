@@ -40,19 +40,15 @@ The unused `WebsiteInterface` was removed (it was never implemented by any packa
 -}
 ```
 
-Custom code that referenced `Pilipinews\Common\Interfaces\WebsiteInterface` must be updated.
-
 ### Rename of `Converter` to `Parser`
 
-The `Converter` class was renamed to `Parser` and its `convert()` method became the `toMarkdown()` static method (backed by an internal `parse()`):
+The `Converter` class was renamed to `Parser` and its `convert` method became the `toMarkdown` static method:
 
 ``` diff
 -$converter = new Converter;
 -$html = $converter->convert($html);
 +$html = Parser::toMarkdown($html);
 ```
-
-`Parser` also gained the static helpers `fromJson()`, `fromJsonLd()`, and `newDom()`.
 
 ### Rename of `Scraper` to `AbstractScraper`
 
@@ -65,7 +61,7 @@ The abstract `Scraper` base class was renamed to `AbstractScraper`:
 
 ### Rename of `Crawler` to `AbstractCrawler`
 
-The `Crawler` DOM wrapper was removed. Its link-filtering logic now lives on the abstract `AbstractCrawler` base, which also implements `CrawlerInterface`:
+Its link-filtering logic now lives on the abstract `AbstractCrawler` base which also implements `CrawlerInterface`:
 
 ``` diff
 -use Pilipinews\Common\Crawler as DomCrawler;

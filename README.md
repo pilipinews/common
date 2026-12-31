@@ -6,7 +6,7 @@
 [![Coverage Status][ico-coverage]][link-coverage]
 [![Total Downloads][ico-downloads]][link-downloads]
 
-Abstractions and interfaces for [Pilipinews](https://pilipinews.com/) packages.
+Common shared code for news packages of [Pilipinews](https://pilipinews.com/).
 
 ## Installation
 
@@ -16,28 +16,56 @@ Install `Common` via [Composer](https://getcomposer.org/):
 $ composer require pilipinews/common
 ```
 
-## Adding an outlet
+## Supported websites
 
-A `pilipinews/<site>` package is a small Composer library with two classes, both in the `Pilipinews\Website\<Site>\` namespace:
+| Website | Package |
+| --- | --- |
+| [ABS-CBN News](https://www.abs-cbn.com/) | [`pilipinews/abscbn`](https://github.com/pilipinews/abscbn) |
+| [Business Mirror](https://businessmirror.com.ph/) | [`pilipinews/bmirror`](https://github.com/pilipinews/bmirror) |
+| [Manila Bulletin](https://mb.com.ph/) | [`pilipinews/bulletin`](https://github.com/pilipinews/bulletin) |
+| [Business World](https://bworldonline.com/) | [`pilipinews/bworld`](https://github.com/pilipinews/bworld) |
+| [CNN Philippines](https://cnnphilippines.com/) | [`pilipinews/cnn`](https://github.com/pilipinews/cnn) |
+| [GMA News](https://www.gmanetwork.com/news/) | [`pilipinews/gma`](https://github.com/pilipinews/gma) |
+| [Inquirer News](https://newsinfo.inquirer.net/) | [`pilipinews/inquirer`](https://github.com/pilipinews/inquirer) |
+| [Manila Times](https://www.manilatimes.net/) | [`pilipinews/mtimes`](https://github.com/pilipinews/mtimes) |
+| [Philippine Star](https://www.philstar.com/) | [`pilipinews/philstar`](https://github.com/pilipinews/philstar) |
+| [Philippine News Agency](https://www.pna.gov.ph/) | [`pilipinews/pna`](https://github.com/pilipinews/pna) |
+| [Rappler News](https://www.rappler.com/) | [`pilipinews/rappler`](https://github.com/pilipinews/rappler) |
+| [Sunstar News](https://www.sunstar.com.ph/) | [`pilipinews/sunstar`](https://github.com/pilipinews/sunstar) |
+| [Philippine Information Agency](https://pia.gov.ph/) | [`pilipinews/pia`](https://github.com/pilipinews/pia) |
 
-- `Crawler` — discovers article links; extends `AbstractCrawler` and implements `crawl()`.
-- `Scraper` — extracts an article into an `Article`; implements `ScraperInterface::scrape()`.
+## Basic usage
 
-The abstract `Pilipinews\Common\AbstractScraper` provides reusable helpers so most outlets only need a few selectors:
+A `pilipinews/<site>` package provides two classes in the `Pilipinews\Website\<Site>\` namespace:
+
+- `Crawler` — `crawl()` returns an array of article URLs.
+- `Scraper` — `scrape($link)` returns a `Pilipinews\Common\Article`.
+
+```php
+use Pilipinews\Common\Article;
+
+$article = new Article('Title', 'Body', 'https://example.com/');
+
+echo $article->getTitle(); // "Title"
+echo $article->getBody();  // "Body"
+echo $article->getPost();  // title + body, ready to post
+```
+
+`AbstractScraper` provides reusable helpers, so most outlets only need a few selectors:
 
 | Method | Purpose |
 | --- | --- |
 | `prepare($link)` | Fetch the page and load it into `$this->dom`. |
-| `body($element)` | Return the article body element as a Symfony `DomCrawler`. |
+| `body($element)` | Return the article body element as a `DomCrawler`. |
 | `title($element)` | Return the article title text. |
 | `html($dom, $removables)` | Convert the body into the final post text. |
 | `remove($elements)` | Remove unwanted DOM nodes. |
 | `replace($dom, $element, $callback)` | Replace a node with generated text. |
 | `tweet($dom)` | Convert an embedded tweet into text. |
-| `getImage($dom, $selector, $base)` | Convert an image element into `PHOTO: ...`. |
-| `getVideo($dom, $selector)` | Convert a video/iframe element into text. |
+| `getImage($dom, $selector, $base)` | Convert an image into `PHOTO: ...`. |
+| `getVideo($dom, $selector)` | Convert a video/iframe into text. |
 
-The minimal `Scraper` (see `pilipinews/bulletin` or `pilipinews/philstar`):
+A minimal `Scraper` (see `pilipinews/bulletin` or `pilipinews/philstar`):
 
 ```php
 class Scraper extends AbstractScraper implements ScraperInterface
@@ -55,27 +83,29 @@ class Scraper extends AbstractScraper implements ScraperInterface
 }
 ```
 
-The `Crawler` requests the listing page and returns article URLs; use `$this->filterLinks($links, $needle)` to keep only the article URLs. `Parser::fromJson($html)` / `Parser::fromJsonLd($html)` extract the `__NEXT_DATA__` and JSON-LD payloads used by some sites, and `Parser::newDom($html)` creates a DOM from HTML.
+A `Crawler` requests a listing page and uses `$this->filterLinks($links, $needle)` to keep article URLs. `Parser::fromJson()` / `Parser::fromJsonLd()` extract the `__NEXT_DATA__` and JSON-LD payloads used by some sites, and `Parser::newDom()` creates a DOM from HTML.
 
-To create a new package, copy an existing outlet (e.g. `Bulletin/`) and adjust:
+## Adding an outlet
 
-- `composer.json` — `name` (`pilipinews/<site>`), the `Pilipinews\Website\<Site>\` autoload mapping, and `"pilipinews/common": "~0.2"`.
+Copy an existing outlet (e.g. `Bulletin/`) and adjust:
+
+- `composer.json` — `name`, the `Pilipinews\Website\<Site>\` autoload mapping, and `"pilipinews/common": "~0.2"`.
 - `src/Crawler.php`, `src/Scraper.php`.
 - `tests/Articles/*.txt`, `tests/ScraperTest.php`, `tests/Testcase.php`.
 - `phpunit.xml`, `phpstan.neon`, `phpstyle.php`, `.editorconfig`, `README.md`, `LICENSE.md`, `CHANGELOG.md`, `AGENTS.md`, `.github/`.
 
 Article fixtures in `tests/Articles/*.txt` follow one of two formats:
 
-- **"line 1 = URL"** — line 1 is the URL, line 2 is blank, the rest is the expected post body (Gma, Rappler, Sunstar).
-- **"whole file"** — the whole file is the expected body and the URL is derived from the filename (all other outlets).
+- **"line 1 = URL"** — line 1 is the URL, line 2 blank, the rest is the expected post body (Gma, Rappler, Sunstar).
+- **"whole file"** — the whole file is the expected body; the URL is derived from the filename (all other outlets).
 
-Finally, register the outlet in the app's `app/sites.php` (`name`, `crawler`, `scraper`, `source`).
+Register the outlet in the app's `app/sites.php` (`name`, `crawler`, `scraper`, `source`).
 
 All packages target **PHP 5.3** — use `array()` instead of `[]`, and no scalar type hints, return types, traits, `::class`, or `??`. Style is enforced by `phpstyle.php` (Allman braces, 4-space indent, LF endings). Run `composer test`, `composer analyze`, and `composer restyle` inside the package.
 
 ## Developing against local Common
 
-The crawler packages resolve `pilipinews/common` from Packagist, so changes to the local `Common/` are not picked up until `common` is re-published. To develop against the local copy, add a path repository and loosen the constraint in the package's `composer.json`:
+The crawler packages resolve `pilipinews/common` from Packagist, so local `Common/` edits aren't picked up until `common` is re-published. To develop against the local copy, add a path repository and loosen the constraint:
 
 ```json
 {
@@ -93,7 +123,7 @@ The crawler packages resolve `pilipinews/common` from Packagist, so changes to t
 }
 ```
 
-Then run `composer update` inside the package. The path repository symlinks the local `Common/`, so edits take effect immediately. Revert both changes before tagging or publishing the package.
+Then run `composer update` inside the package. Revert both changes before tagging or publishing.
 
 ## Changelog
 
