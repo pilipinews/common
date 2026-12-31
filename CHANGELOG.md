@@ -16,6 +16,7 @@ All notable changes to `Common` will be documented in this file.
 
 ### Removed
 - `Collector` class
+- `league/html-to-markdown` package
 - `WebsiteInterface`
 
 ## 0.2.0 - 2019-01-05
