@@ -12,9 +12,8 @@
     </testsuite>
   </testsuites>
 
+  <!-- Used for PHP versions 5.3-5.5, 7.3-present -->
   <coverage>
-
-    <!-- Used for PHP versions 5.3-5.5, 7.3-present -->
     <report>
       <clover outputFile="build/logs/clover.xml"/>
       <html outputDirectory="build/coverage"/>
