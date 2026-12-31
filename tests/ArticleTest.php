@@ -46,8 +46,6 @@ class ArticleTest extends Testcase
     }
 
     /**
-     * Tests Article::getBody.
-     *
      * @return void
      */
     public function test_passed_if_body_is_returned()
@@ -60,8 +58,6 @@ class ArticleTest extends Testcase
     }
 
     /**
-     * Tests Article::getLink.
-     *
      * @return void
      */
     public function test_passed_if_link_is_returned()
@@ -74,8 +70,6 @@ class ArticleTest extends Testcase
     }
 
     /**
-     * Tests Article::getPost.
-     *
      * @return void
      */
     public function test_passed_if_post_is_returned()
@@ -90,8 +84,6 @@ class ArticleTest extends Testcase
     }
 
     /**
-     * Tests Article::getTitle.
-     *
      * @return void
      */
     public function test_passed_if_title_is_returned()

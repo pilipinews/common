@@ -10,8 +10,6 @@ namespace Pilipinews\Common;
 class ParserTest extends Testcase
 {
     /**
-     * Tests Parser::toMarkdown with HTML that has no body element.
-     *
      * @return void
      */
     public function test_passed_if_bodyless_html_is_handled()
@@ -26,8 +24,6 @@ class ParserTest extends Testcase
     }
 
     /**
-     * Tests Parser::toMarkdown with an HTML comment.
-     *
      * @return void
      */
     public function test_passed_if_comment_is_stripped()
@@ -40,8 +36,6 @@ class ParserTest extends Testcase
     }
 
     /**
-     * Tests Parser::newDom.
-     *
      * @return void
      */
     public function test_passed_if_dom_is_created()
@@ -56,8 +50,6 @@ class ParserTest extends Testcase
     }
 
     /**
-     * Tests Parser::toMarkdown with an empty string.
-     *
      * @return void
      */
     public function test_passed_if_empty_html_is_handled()
@@ -70,8 +62,6 @@ class ParserTest extends Testcase
     }
 
     /**
-     * Tests Parser::toMarkdown.
-     *
      * @return void
      */
     public function test_passed_if_html_is_converted()
@@ -89,8 +79,6 @@ class ParserTest extends Testcase
     }
 
     /**
-     * Tests Parser::fromJson.
-     *
      * @return void
      */
     public function test_passed_if_json_is_parsed()
@@ -105,8 +93,6 @@ class ParserTest extends Testcase
     }
 
     /**
-     * Tests Parser::fromJsonLd.
-     *
      * @return void
      */
     public function test_passed_if_json_ld_is_parsed()
@@ -121,8 +107,6 @@ class ParserTest extends Testcase
     }
 
     /**
-     * Tests Parser::toMarkdown with a nested image inside a paragraph.
-     *
      * @return void
      */
     public function test_passed_if_nested_image_is_converted()
@@ -133,8 +117,6 @@ class ParserTest extends Testcase
     }
 
     /**
-     * Tests Parser::toMarkdown with preformatted text.
-     *
      * @return void
      */
     public function test_passed_if_preformatted_is_converted()
@@ -147,8 +129,6 @@ class ParserTest extends Testcase
     }
 
     /**
-     * Tests Parser::toMarkdown with a horizontal rule.
-     *
      * @return void
      */
     public function test_passed_if_rule_is_converted()

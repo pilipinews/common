@@ -27,8 +27,6 @@ class MediaTest extends Testcase
     }
 
     /**
-     * Tests AbstractScraper::getImage and AbstractScraper::getVideo.
-     *
      * @return void
      */
     public function test_passed_if_media_are_converted()

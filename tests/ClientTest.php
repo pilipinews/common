@@ -10,8 +10,6 @@ namespace Pilipinews\Common;
 class ClientTest extends Testcase
 {
     /**
-     * Tests Client::request.
-     *
      * @return void
      */
     public function test_passed_if_request_returns_content()

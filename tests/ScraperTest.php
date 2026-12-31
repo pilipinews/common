@@ -14,8 +14,6 @@ use Pilipinews\Common\Fixture\RapScraper;
 class ScraperTest extends Testcase
 {
     /**
-     * Tests AbstractScraper::remove.
-     *
      * @return void
      */
     public function test_passed_if_elements_are_removed()
@@ -108,8 +106,6 @@ Sa pahayag ng Aegis Juris Fraternity, sinabi naman nilang handa silang makipagtu
     }
 
     /**
-     * Tests AbstractScraper::html.
-     *
      * @return void
      */
     public function test_passed_if_html_is_converted()
@@ -142,8 +138,6 @@ The House approved (https://www.rappler.com/nation/217573-house-3rd-reading-join
     }
 
     /**
-     * Tests AbstractScraper::tweet.
-     *
      * @return void
      */
     public function test_passed_if_tweet_is_converted()

@@ -27,8 +27,6 @@ class CrawlerTest extends Testcase
     }
 
     /**
-     * Tests AbstractCrawler::getLinks.
-     *
      * @return void
      */
     public function test_passed_if_links_are_filtered()
