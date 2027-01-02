@@ -3,20 +3,13 @@
 Below are the significant changes when upgrading from specified versions due to backward compatibility breaks:
 
 > [!NOTE]
-> The crawler packages (`pilipinews/*`) only implement `CrawlerInterface` and `ScraperInterface`. The notes below only matter if custom code references these contracts directly.
+> Each news package only implements `CrawlerInterface` and `ScraperInterface`. The notes below only matter if custom code references these contracts directly.
 
 ## From `v0.2.x` to `v0.3.0`
 
-### Relocation of `CrawlerInterface` and `ScraperInterface`
+### Changes to `CrawlerInterface` and `ScraperInterface`
 
-Both interfaces were moved from the `Pilipinews\Common\Interfaces` sub-namespace to the root `Pilipinews\Common` namespace:
-
-``` diff
--namespace Pilipinews\Common\Interfaces;
-+namespace Pilipinews\Common;
-```
-
-Update any imports accordingly:
+Both interfaces were moved to the `Pilipinews\Common` namespace:
 
 ``` diff
 -use Pilipinews\Common\Interfaces\CrawlerInterface;
@@ -40,9 +33,9 @@ The unused `WebsiteInterface` was removed (it was never implemented by any packa
 -}
 ```
 
-### Rename of `Converter` to `Parser`
+### `Converter` renamed to `Parser`
 
-The `Converter` class was renamed to `Parser` and its `convert` method became the `toMarkdown` static method:
+The `Converter` class was renamed to `Parser` with its method became `toMarkdown`:
 
 ``` diff
 -$converter = new Converter;
@@ -50,7 +43,7 @@ The `Converter` class was renamed to `Parser` and its `convert` method became th
 +$html = Parser::toMarkdown($html);
 ```
 
-### Rename of `Scraper` to `AbstractScraper`
+### `Scraper` renamed to `AbstractScraper`
 
 The abstract `Scraper` base class was renamed to `AbstractScraper`:
 
@@ -61,7 +54,7 @@ The abstract `Scraper` base class was renamed to `AbstractScraper`:
 
 ### Rename of `AbstractScraper` helpers
 
-Several protected helpers on `AbstractScraper` were renamed for clarity:
+Several methods on `AbstractScraper` were renamed for clarity:
 
 ``` diff
 -$this->prepare($link);
@@ -76,9 +69,9 @@ Several protected helpers on `AbstractScraper` were renamed for clarity:
 +$this->getTweet($dom);
 ```
 
-### Rename of `Crawler` to `AbstractCrawler`
+### `Crawler` renamed to `AbstractCrawler`
 
-Its link-filtering logic now lives on the abstract `AbstractCrawler` base which also implements `CrawlerInterface`:
+The same `AbstractCrawler` also implements `CrawlerInterface`:
 
 ``` diff
 -use Pilipinews\Common\Crawler as DomCrawler;
@@ -90,7 +83,7 @@ Its link-filtering logic now lives on the abstract `AbstractCrawler` base which 
 +class Crawler extends AbstractCrawler
 ```
 
-The `filterLinks` helper was also renamed to `getLinks`:
+The `filterLinks` method was also renamed to `getLinks`:
 
 ``` diff
 -$this->filterLinks($items, $needle);
@@ -100,3 +93,12 @@ The `filterLinks` helper was also renamed to `getLinks`:
 ### Removal of `Collector`
 
 The unused `Collector` class was removed.
+
+``` diff
+-namespace Pilipinews\Common;
+-
+-class Collector
+-{
+-    // ...
+-}
+```
