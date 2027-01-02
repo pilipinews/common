@@ -15,8 +15,8 @@
   "require":
   {
     "php": ">=5.3.0",
-    "symfony/dom-crawler": "*",
-    "symfony/css-selector": "*"
+    "symfony/css-selector": "*",
+    "symfony/dom-crawler": "*"
   },
   "require-dev":
   {
