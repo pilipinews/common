@@ -2,10 +2,10 @@
 
 All notable changes to `Common` will be documented in this file.
 
-## 0.3.0 - Unreleased
+## 0.3.0 - 2027-01-02
 
 > [!CAUTION]
-> This will break your application if upgrading from `v0.3.0` release.
+> This will break your package if upgrading from `v0.3.0` release.
 
 ### Changed
 - Moved `CrawlerInterface`, `ScraperInterface`
