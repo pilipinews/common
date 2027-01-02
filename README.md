@@ -53,19 +53,7 @@ foreach ($links as $link)
 
 ### Scraping articles
 
-`AbstractScraper` provides reusable helpers for extracting content for each news site:
-
-| Method | Purpose |
-| --- | --- |
-| `load($link)` | Fetches the page and loads it into `$this->dom`. |
-| `getBody($element)` | Returns the article body element as a `DomCrawler`. |
-| `getTitle($element, $removable)` | Returns the article title text. |
-| `toText($dom, $removables)` | Converts the body into the final post text. |
-| `remove($elements)` | Removes unwanted DOM nodes. |
-| `replace($dom, $element, $callback)` | Replaces a node with generated text. |
-| `getTweet($dom)` | Converts an embedded tweet into text. |
-| `getImage($dom, $selector, $base)` | Converts an image into `PHOTO: ...`. |
-| `getVideo($dom, $selector)` | Converts a video/iframe into text. |
+A `Scraper` extracts contents from a specified URL. It must be implemented under `ScraperInterface`:
 
 ``` php
 class Scraper extends AbstractScraper implements ScraperInterface
@@ -84,6 +72,20 @@ class Scraper extends AbstractScraper implements ScraperInterface
     }
 }
 ```
+
+An `AbstractScraper` also provides helpers for extracting content for a news outlet:
+
+| Method | Purpose |
+| --- | --- |
+| `load($link)` | Fetches the page and loads it into `$this->dom`. |
+| `getBody($element)` | Returns the article body element as a `DomCrawler`. |
+| `getTitle($element, $removable)` | Returns the article title text. |
+| `toText($dom, $removables)` | Converts the body into the final post text. |
+| `remove($elements)` | Removes unwanted DOM nodes. |
+| `replace($dom, $element, $callback)` | Replaces a node with generated text. |
+| `getTweet($dom)` | Converts an embedded tweet into text. |
+| `getImage($dom, $selector, $base)` | Converts an image into `PHOTO: ...`. |
+| `getVideo($dom, $selector)` | Converts a video/iframe into text. |
 
 ### Crawling news links
 
@@ -111,7 +113,16 @@ class Crawler extends AbstractCrawler
 }
 ```
 
+The `AbstractCrawler` also provides code for extracting article URLs:
+
+| Method | Purpose |
+| --- | --- |
+| `getLinks($items, $needle)` | Returns the links that contain the specified string. |
+| `request($link)` | Returns the raw HTML of the specified link. |
+
 ## Supported websites
+
+The following new outlets below have also their own Git repository:
 
 | Website | Package |
 | --- | --- |

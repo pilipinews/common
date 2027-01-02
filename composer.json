@@ -1,6 +1,6 @@
 {
   "name": "pilipinews/common",
-  "description": "Common code for news packages.",
+  "description": "Shared code for news packages.",
   "homepage": "https://pilipinews.com/",
   "license": "MIT",
   "authors":
