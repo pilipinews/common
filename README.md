@@ -18,24 +18,42 @@ $ composer require pilipinews/common
 
 ## Basic usage
 
-A `pilipinews/<site>` package provides two classes in the `Pilipinews\Website\<Site>\` namespace:
+Each news package provides the following two classes:
 
-- `Crawler` — `crawl()` returns an array of article URLs.
-- `Scraper` — `scrape($link)` returns a `Pilipinews\Common\Article`.
+* A `Crawler` that returns an array of article URLs; and
+* A `Scraper` that returns an `Article` class.
 
 ``` php
-use Pilipinews\Common\Article;
+use Pilipinews\Abscbn\Crawler;
+use Pilipinews\Abscbn\Scraper;
 
-$article = new Article('Title', 'Body', 'https://example.com/');
+$crawler = new Crawler;
 
-echo $article->getTitle(); // "Title"
-echo $article->getBody(); // "Body"
-echo $article->getPost(); // title + body
+$links = $crawler->crawl();
+
+$scraper = new Scraper;
+
+foreach ($links as $link)
+{
+    $article = $scraper->scrape($link);
+
+    // Title of the scraped article ---
+    echo $article->getTitle();
+    // --------------------------------
+    
+    // Contents from the article ---
+    echo $article->getBody();
+    // -----------------------------
+    
+    // Returns as both title + body ---
+    echo $article->getPost();
+    // --------------------------------
+}
 ```
 
 ### Scraping articles
 
-`AbstractScraper` provides reusable helpers, so most outlets only need a few selectors:
+`AbstractScraper` provides reusable helpers for extracting content for each news site:
 
 | Method | Purpose |
 | --- | --- |
@@ -69,7 +87,7 @@ class Scraper extends AbstractScraper implements ScraperInterface
 
 ### Crawling news links
 
-A `Crawler` requests a listing page and uses `$this->getLinks($links, $needle)` to keep article URLs:
+A `Crawler` requests a page then extracts its available article URLs:
 
  ```php
 class Crawler extends AbstractCrawler
