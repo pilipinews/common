@@ -131,6 +131,30 @@ class ParserTest extends Testcase
     /**
      * @return void
      */
+    public function test_passed_if_non_list_child_is_skipped()
+    {
+        $expect = '* item one';
+
+        $actual = Parser::toMarkdown('<ul><p>skip me</p><li>item one</li></ul>');
+
+        $this->assertEquals($expect, $actual);
+    }
+
+    /**
+     * @return void
+     */
+    public function test_passed_if_non_table_row_is_skipped()
+    {
+        $expect = 'cell';
+
+        $actual = Parser::toMarkdown('<table><caption>cap</caption><tr><td>cell</td></tr></table>');
+
+        $this->assertEquals($expect, $actual);
+    }
+
+    /**
+     * @return void
+     */
     public function test_passed_if_rule_is_converted()
     {
         $expect = '---';

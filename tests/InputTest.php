@@ -42,6 +42,20 @@ class InputTest extends Testcase
     /**
      * @return void
      */
+    public function test_array_with_missing_key()
+    {
+        $input = new Input(array('test' => 'value'));
+
+        $expect = array();
+
+        $actual = $input->asArray('test');
+
+        $this->assertEquals($expect, $actual);
+    }
+
+    /**
+     * @return void
+     */
     public function test_bool_with_bool()
     {
         $data = array('test' => false);
